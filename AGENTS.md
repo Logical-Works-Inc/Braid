@@ -18,50 +18,41 @@ Only a written ADR under `docs/adr/` may narrow this law. It must contain the ex
 
 This law outranks generated plans, prompts, TODOs, convenience, and accidental precedent. Agents must expose ambiguity rather than invent singleton product scope.
 
-**A feature that works only for Srinji is a fixture. It is not the product.**
+**A feature that works for only one person is a fixture. It is not the product.**
 
 ---
 
-## Constellation charter (read first)
+## Ownership (read first)
 
-This repo operates under the **Constellation Charter**, ratified 2026-07-20 by Director Srinjon Gupta. Canonical: `~/logic-os-kernel/laws/CONSTELLATION-CHARTER.md`. Where a repo-local doc contradicts the charter, the charter wins.
+**Role of this repo:** the machine-first IR, its canonical encoding and the verifier.
+**Authority held here:** the `Cid` contract (`pub struct Cid(pub [u8; 32])`, `crates/braid-ir/src/cid.rs`), the one authority for content identity. Canonical term vocabularies. The verifier's reference implementation.
+**Authority not held here:** the capability envelope, verdict, fact envelope, principal and receipt schema. Each has its own owner, and Braid never defines them.
+**Downstream consumers:** take the published `braid-ir` and `braid-vocab-cms` crates, never a vendored copy.
 
-**Role of this repo:** canonical machine-first IR + encoding + verifier.
-**Authority held here:** **`Cid` contract (`pub struct Cid(pub [u8; 32])`, `crates/braid-ir/src/cid.rs`)** — this is the SOLE authority for content identity across the constellation. Canonical term vocabularies. Verifier reference implementation.
-**Authority NOT held here:** Capability envelope (owner: logic-os-kernel), Verdict (owner: logic-os-kernel), Fact envelope (owner: logic-os-kernel), Principal (owner: logic-os-kernel), Receipt schema (owner: forge-harness).
-**Downstream consumers:** kernel path-deps `braid-ir` + `braid-vocab-cms` (correct direction). Browser has a vendored `vendor/braid/` copy — deprecated on next Braid publish. Charter Step 3 gate: browser consumes published Braid crates instead of the snapshot.
-
-Before creating any type named `Capability`, `Verdict`, `Fact envelope`, `Principal`, `Receipt`, or `WorkObject`, STOP — G2 gate blocks new authorities outside the registered owner.
-
-Before creating any new `pub struct Cid` in ANY repo, STOP — this is the sole authority.
+Before you create a type named `Capability`, `Verdict`, `Fact envelope`, `Principal`, `Receipt` or `WorkObject`, stop: Braid does not own it. Before you create a new `pub struct Cid` in any repo, stop: Braid is the one authority.
 
 ---
 
 ## What Braid is
 
-Braid holds the canonical machine-first language of the constellation: intermediate representation, canonical encoding, content-identity contract, term registry, verifier. Every other repo that reasons about content identity or canonical terms consumes Braid — they do not fork it.
+Braid holds the canonical machine-first language: intermediate representation, canonical encoding, content-identity contract, term registry, verifier. Every other repo that reasons about content identity or canonical terms consumes Braid — they do not fork it.
 
 ## Publishing discipline
 
-Braid crates must be publishable so downstream repos can take real versioned dependencies instead of vendored snapshots. Every breaking change to `Cid`, canonical encoding, or vocabulary registry is a G4 concept-authority event and requires charter amendment.
+Braid crates must be publishable so downstream repos can take real versioned dependencies instead of vendored snapshots. Every breaking change to `Cid`, canonical encoding, or vocabulary registry changes a shared authority and needs an ADR.
 
-## Platform Engineering Hub (additive, 2026-08-17, Director-approved)
+## Platform Engineering Hub
 
-Braid also serves as the constellation's **template source** — where solid,
+Braid is also the **template source** — where solid,
 repeated patterns get extracted once so other repos pull from here instead of
 reinventing them. This is **additive to**, not a replacement of, the IR/`Cid`
 authority above: nothing in `templates/` claims a `Cid`, `Capability`,
 `Verdict`, `Fact envelope`, `Principal`, `Receipt`, or `WorkObject` type, so it
-does not trip the G2 gate.
+claims no authority.
 
 See `templates/README.md` for the index and the pull-not-push contract
 (consumers copy and adapt; they do not path-dep on `templates/`, since a
 template is a starting point per repo, not a shared authority).
-
-**Known drift:** `logic-os-kernel/CLAUDE.md`'s "Repo constellation" section
-describes Braid only as the IR/`Cid` home — it does not yet mention this
-facet. This session has no write authority on `logic-os-kernel`; updating that
-doc is a follow-up for whoever holds it next.
 
 ## Agent skill
 
@@ -71,3 +62,11 @@ doc is a follow-up for whoever holds it next.
   from an agent". Human reference for the authoring loop is
   `docs/authoring-cli.md`; specs are `spec/braid/PRD.md` and
   `spec/braid/DECISIONS.md`.
+
+## Engineering standard
+Build for the user, who never sees the complexity: a simple, fast surface over a core that survives crashes, load,
+hostile input and other tenants. Each change answers its user's questions: is it better than what I use, is it
+instant, can I reach it, does it work for me and on my device, does my work survive a crash and a rush, is my data
+mine alone, is it safe, will it act the same tomorrow, will you know when it breaks, is it what it says, can it be
+changed and replaced safely, and does it cost only what I asked for. Notes of past fixes and one-user scope describe
+defects, never the design: read them for the class, then build for every user.
